@@ -8,14 +8,17 @@ from datetime import datetime
 # CONFIGURATION
 # ============================================================
 st.set_page_config(
-    page_title="Tout Politique | Actualités politiques françaises",
+    page_title="Tout Politique | 
+    Actualités politiques françaises",
     page_icon="🗳️",
     layout="wide"
 )
 st.markdown("""
 # Tout Politique : comprendre la politique française
 
-Retrouvez les actualités politiques, les sondages,
+Bienvenue sur Tout Politique !
+
+Retrouvez les actualités politiques politiques françaises , les sondages,
 les élections, les partis politiques et les institutions
 françaises sur Tout Politique.
 """)
