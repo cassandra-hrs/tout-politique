@@ -415,19 +415,174 @@ elif menu == "Partis politiques":
 # ELECTIONS
 # ============================================================
 elif menu == "Élections":
-    st.header("🗳️ Résultats électoraux")
+    st.header("🗳️ Résultats des élections")
     st.write(
-        "Importe des résultats officiels pour afficher les voix et les pourcentages."
+        "Retrouve ici des résultats nationaux déjà intégrés à l'application, "
+        "ainsi que les liens officiels pour consulter les résultats détaillés."
     )
 
-    st.markdown(
-        "Sources officielles : "
-        "[Ministère de l'Intérieur – résultats]("
-        "https://www.elections.interieur.gouv.fr/resultats) · "
-        "[Archives des résultats]("
-        "https://www.archives-resultats-elections.interieur.gouv.fr/)"
+    # Résultats officiels nationaux – Ministère de l'Intérieur / Conseil constitutionnel.
+    presidentielle_2022_t2 = pd.DataFrame([
+        {"Candidat": "Emmanuel Macron", "Voix": 18768639, "Pourcentage": 58.55},
+        {"Candidat": "Marine Le Pen", "Voix": 13288686, "Pourcentage": 41.45},
+    ])
+    presidentielle_2022_t1 = pd.DataFrame([
+        {"Candidat": "Emmanuel Macron", "Voix": 9783058, "Pourcentage": 27.85},
+        {"Candidat": "Marine Le Pen", "Voix": 8133828, "Pourcentage": 23.15},
+        {"Candidat": "Jean-Luc Mélenchon", "Voix": 7712520, "Pourcentage": 21.95},
+        {"Candidat": "Éric Zemmour", "Voix": 2485226, "Pourcentage": 7.07},
+        {"Candidat": "Valérie Pécresse", "Voix": 1679001, "Pourcentage": 4.78},
+        {"Candidat": "Yannick Jadot", "Voix": 1627853, "Pourcentage": 4.63},
+        {"Candidat": "Jean Lassalle", "Voix": 1101387, "Pourcentage": 3.13},
+        {"Candidat": "Fabien Roussel", "Voix": 802422, "Pourcentage": 2.28},
+        {"Candidat": "Nicolas Dupont-Aignan", "Voix": 725176, "Pourcentage": 2.06},
+        {"Candidat": "Anne Hidalgo", "Voix": 616478, "Pourcentage": 1.75},
+        {"Candidat": "Philippe Poutou", "Voix": 268904, "Pourcentage": 0.77},
+        {"Candidat": "Nathalie Arthaud", "Voix": 197094, "Pourcentage": 0.56},
+    ])
+
+    europeennes_2024 = pd.DataFrame([
+        {"Liste": "La France revient ! – Jordan Bardella", "Voix": 7765936, "Pourcentage": 31.37, "Sièges": 30},
+        {"Liste": "Besoin d'Europe", "Voix": 3614646, "Pourcentage": 14.60, "Sièges": 13},
+        {"Liste": "Réveiller l'Europe", "Voix": 3424216, "Pourcentage": 13.83, "Sièges": 13},
+        {"Liste": "La France insoumise – Union populaire", "Voix": 2448703, "Pourcentage": 9.89, "Sièges remportés au 2e tour": 9},
+        {"Liste": "La droite pour faire entendre la voix de la France", "Voix": 1794171, "Pourcentage": 7.25, "Sièges remportés au 2e tour": 6},
+        {"Liste": "Europe Écologie", "Voix": 1361883, "Pourcentage": 5.50, "Sièges": 5},
+        {"Liste": "La France fière – Marion Maréchal", "Voix": 1353127, "Pourcentage": 5.47, "Sièges": 5},
+    ])
+
+    legislatives_2024_t2 = pd.DataFrame([
+        {"Nuance / liste": "Rassemblement national", "Voix": 8744080, "Pourcentage": 32.05, "Sièges remportés au 2e tour": 88},
+        {"Nuance / liste": "Union de la gauche", "Voix": 7004725, "Pourcentage": 25.68, "Sièges remportés au 2e tour": 146},
+        {"Nuance / liste": "Ensemble !", "Voix": 6313808, "Pourcentage": 23.14, "Sièges remportés au 2e tour": 148},
+        {"Nuance / liste": "Les Républicains", "Voix": 1474650, "Pourcentage": 5.41, "Sièges remportés au 2e tour": 38},
+        {"Nuance / liste": "Union de l'extrême droite", "Voix": 1364964, "Pourcentage": 5.00, "Sièges remportés au 2e tour": 16},
+        {"Nuance / liste": "Divers droite", "Voix": 980818, "Pourcentage": 3.60, "Sièges remportés au 2e tour": 25},
+        {"Nuance / liste": "Divers gauche", "Voix": 401063, "Pourcentage": 1.47, "Sièges remportés au 2e tour": 12},
+        {"Nuance / liste": "Régionalistes", "Voix": 288202, "Pourcentage": 1.06, "Sièges remportés au 2e tour": 9},
+        {"Nuance / liste": "Horizons", "Voix": 258139, "Pourcentage": 0.95, "Sièges remportés au 2e tour": 6},
+        {"Nuance / liste": "Divers centre", "Voix": 177167, "Pourcentage": 0.65, "Sièges remportés au 2e tour": 6},
+        {"Nuance / liste": "UDI", "Voix": 119672, "Pourcentage": 0.44, "Sièges remportés au 2e tour": 3},
+    ])
+
+    choix_election = st.selectbox(
+        "Choisir une élection",
+        [
+            "Présidentielle 2022",
+            "Européennes 2024",
+            "Législatives 2024",
+            "Municipales 2026",
+            "Sénatoriales 2026"
+        ]
     )
 
+    if choix_election == "Présidentielle 2022":
+        st.subheader("🇫🇷 Élection présidentielle – 10 et 24 avril 2022")
+        tour = st.radio("Choisir le tour", ["1er tour", "2e tour"], horizontal=True)
+        donnees = presidentielle_2022_t1 if tour == "1er tour" else presidentielle_2022_t2
+        st.write(
+            "Résultats nationaux définitifs. Les pourcentages affichés correspondent "
+            "aux suffrages exprimés."
+        )
+        st.dataframe(donnees, use_container_width=True, hide_index=True)
+        st.bar_chart(donnees.set_index("Candidat")["Pourcentage"])
+        if tour == "2e tour":
+            st.metric("Participation", "71,99 %")
+            st.caption(
+                "Emmanuel Macron : 58,55 % (18 768 639 voix) ; "
+                "Marine Le Pen : 41,45 % (13 288 686 voix)."
+            )
+        st.markdown(
+            "[Source officielle – Archives du ministère de l'Intérieur]"
+            "(https://www.archives-resultats-elections.interieur.gouv.fr/"
+            "resultats/presidentielle-2022/FE.php)"
+        )
+
+    elif choix_election == "Européennes 2024":
+        st.subheader("🇪🇺 Élections européennes – 9 juin 2024")
+        st.write(
+            "Résultats nationaux définitifs. Les sept listes ci-dessous sont les "
+            "sept premières du tableau officiel ; la page du ministère contient "
+            "l'ensemble des listes."
+        )
+        st.dataframe(europeennes_2024, use_container_width=True, hide_index=True)
+        st.bar_chart(europeennes_2024.set_index("Liste")["Pourcentage"])
+        st.metric("Participation", "51,49 %")
+        st.markdown(
+            "[Source officielle – Ministère de l'Intérieur]"
+            "(https://www.archives-resultats-elections.interieur.gouv.fr/"
+            "resultats/europeennes2024/ensemble_geographique/index.php)"
+        )
+
+    elif choix_election == "Législatives 2024":
+        st.subheader("🏛️ Élections législatives – 30 juin et 7 juillet 2024")
+        st.write(
+            "Résultats nationaux du second tour par nuance de candidats. "
+            "Les pourcentages sont calculés sur les suffrages exprimés. "
+            "Le nombre de sièges est indiqué dans une colonne distincte."
+        )
+        st.dataframe(legislatives_2024_t2, use_container_width=True, hide_index=True)
+        st.bar_chart(
+            legislatives_2024_t2.set_index("Nuance / liste")["Pourcentage"]
+        )
+        st.subheader("Sièges remportés au second tour")
+        st.bar_chart(
+            legislatives_2024_t2.set_index("Nuance / liste")["Sièges remportés au 2e tour"]
+        )
+        st.metric("Participation au second tour", "66,63 %")
+        st.markdown(
+            "[Source officielle – Archives du ministère de l'Intérieur]"
+            "(https://www.archives-resultats-elections.interieur.gouv.fr/"
+            "resultats/legislatives2024/ensemble_geographique/index.php)"
+        )
+
+    elif choix_election == "Municipales 2026":
+        st.subheader("🏘️ Élections municipales – 15 et 22 mars 2026")
+        st.write(
+            "Les résultats municipaux sont publiés commune par commune : "
+            "il n'existe pas un résultat national unique comparable à une présidentielle."
+        )
+        col1, col2 = st.columns(2)
+        col1.metric("Participation au 1er tour", "57,10 %")
+        col2.metric("Participation au 2e tour", "57,03 %")
+        participation_municipales = pd.DataFrame({
+            "Tour": ["1er tour 2026", "2e tour 2026", "1er tour 2020", "2e tour 2020"],
+            "Participation": [57.10, 57.03, 44.66, 41.86]
+        })
+        st.bar_chart(participation_municipales.set_index("Tour")["Participation"])
+        st.markdown(
+            "[Consulter les résultats officiels par commune – Ministère de l'Intérieur]"
+            "(https://www.resultats-elections.interieur.gouv.fr/municipales2026/)"
+        )
+        st.markdown(
+            "[Bilan chiffré officiel des municipales 2026]"
+            "(https://www.interieur.gouv.fr/actualites/communiques-de-presse/"
+            "elections-municipales-et-communautaires-2026-bilan-chiffre-du-premier-et-du-second-tour)"
+        )
+
+    elif choix_election == "Sénatoriales 2026":
+        st.subheader("🏛️ Élections sénatoriales – 27 septembre 2026")
+        st.write(
+            "Les sénateurs sont élus au suffrage universel indirect. "
+            "Les résultats sont consultables par département sur le site officiel."
+        )
+        st.metric("Sièges renouvelés", "178")
+        st.markdown(
+            "[Consulter les résultats officiels des sénatoriales 2026]"
+            "(https://www.resultats-elections.interieur.gouv.fr/Senatoriales2026/)"
+        )
+        st.markdown(
+            "[Consulter la liste des nouveaux élus – France entière]"
+            "(https://www.resultats-elections.interieur.gouv.fr/"
+            "Senatoriales2026/nouvelle_assemblee/index.html)"
+        )
+
+    st.divider()
+    st.subheader("Ajouter d'autres résultats")
+    st.write(
+        "Tu peux aussi importer tes propres données officielles au format CSV. "
+        "Les résultats intégrés ci-dessus restent visibles sans importation."
+    )
     with st.expander("Format du fichier CSV attendu"):
         st.code(
             "election,annee,tour,territoire,candidat_ou_liste,"
@@ -441,11 +596,10 @@ elif menu == "Élections":
         )
 
     fichier = st.file_uploader(
-        "Importer les résultats (CSV)",
+        "Importer des résultats supplémentaires (CSV)",
         type=["csv"],
         key="elections_csv"
     )
-
     if fichier is not None:
         try:
             resultats = lire_csv(fichier)
@@ -454,10 +608,8 @@ elif menu == "Élections":
                 "candidat_ou_liste", "parti", "voix", "pourcentage", "source"
             }
             manquantes = colonnes_requises - set(resultats.columns)
-
             if manquantes:
                 st.error("Colonnes manquantes : " + ", ".join(sorted(manquantes)))
-                st.info("Télécharge le modèle CSV ci-dessus pour respecter le format.")
             else:
                 resultats["pourcentage"] = pd.to_numeric(
                     resultats["pourcentage"], errors="coerce"
@@ -465,64 +617,23 @@ elif menu == "Élections":
                 resultats["voix"] = pd.to_numeric(
                     resultats["voix"], errors="coerce"
                 )
-                resultats["annee"] = pd.to_numeric(
-                    resultats["annee"], errors="coerce"
-                )
-
-                resultats = resultats.dropna(
-                    subset=["pourcentage", "candidat_ou_liste", "annee"]
-                )
-
-                if resultats.empty:
-                    st.warning("Le fichier ne contient aucune ligne exploitable.")
-                else:
-                    st.subheader("Résultats importés")
-                    types_elections = sorted(resultats["election"].dropna().unique())
-                    type_choisi = st.selectbox(
-                        "Type d'élection", types_elections
+                st.dataframe(resultats, use_container_width=True)
+                if not resultats.dropna(subset=["pourcentage"]).empty:
+                    st.bar_chart(
+                        resultats.dropna(subset=["pourcentage"]).set_index(
+                            "candidat_ou_liste"
+                        )["pourcentage"]
                     )
-                    filtrer = resultats[resultats["election"] == type_choisi]
-
-                    annees = sorted(
-                        filtrer["annee"].dropna().astype(int).unique().tolist(),
-                        reverse=True
-                    )
-                    annee_choisie = st.selectbox("Année", annees)
-                    filtrer = filtrer[filtrer["annee"] == annee_choisie]
-
-                    tours = sorted(filtrer["tour"].dropna().unique())
-                    if tours:
-                        tour_choisi = st.selectbox("Tour", tours)
-                        filtrer = filtrer[filtrer["tour"] == tour_choisi]
-
-                    territoires = sorted(filtrer["territoire"].dropna().unique())
-                    if territoires:
-                        territoire_choisi = st.selectbox(
-                            "Territoire", territoires
-                        )
-                        filtrer = filtrer[
-                            filtrer["territoire"] == territoire_choisi
-                        ]
-
-                    st.dataframe(filtrer, use_container_width=True)
-
-                    st.subheader("Graphique des résultats")
-                    graphique = filtrer.set_index(
-                        "candidat_ou_liste"
-                    )["pourcentage"]
-                    st.bar_chart(graphique)
-
-                    st.subheader("Sources")
-                    for lien in filtrer["source"].dropna().astype(str).unique():
-                        if lien.startswith("http"):
-                            st.markdown(f"[Consulter la source officielle]({lien})")
+                for lien in resultats["source"].dropna().astype(str).unique():
+                    if lien.startswith("http"):
+                        st.markdown(f"[Consulter la source]({lien})")
         except Exception as erreur:
             st.error(f"Impossible de lire ce fichier CSV : {erreur}")
-    else:
-        st.info(
-            "Aucun résultat importé. Tu peux télécharger le modèle CSV puis "
-            "le remplir avec les données officielles."
-        )
+
+    st.caption(
+        "Données nationales affichées à titre informatif. Pour les résultats locaux, "
+        "les candidats et les listes, consulte les pages officielles liées à chaque scrutin."
+    )
 
 # ============================================================
 # INSTITUTIONS
