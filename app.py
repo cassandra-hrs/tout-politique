@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import feedparser
+import requests
 from datetime import datetime
 
 # ============================================================
@@ -37,22 +38,34 @@ FLUX = {
     "Vie publique – Lois": "https://www.vie-publique.fr/lois-feeds.xml",
     "Vie publique – Discours": "https://www.vie-publique.fr/discours-feeds.xml",
     "Vie publique – Rapports": "https://www.vie-publique.fr/rapports-feeds.xml",
-    "Le Parisien – Politique": "https://www.leparisien.fr/politique/rss.xml",
-    "Le Figaro – À la une": "https://www.lefigaro.fr/rss/figaro_une.xml",
+    "Le Parisien – Politique": "https://feeds.leparisien.fr/leparisien/rss/politique",
+    "Le Figaro – Politique": "https://www.lefigaro.fr/rss/figaro_politique.xml",
+    "Le Figaro – Le Scan Politique": "https://www.lefigaro.fr/rss/figaro_politique_le-scan.xml",
     "Le Monde – À la une": "https://www.lemonde.fr/rss/une.xml",
 }
 
 @st.cache_data(ttl=900)
 def recuperer_actualites(url):
-    flux = feedparser.parse(url)
+    # Certains sites refusent les requêtes sans User-Agent.
+    reponse = requests.get(
+        url,
+        headers={"User-Agent": "Mozilla/5.0 (compatible; ToutPolitique/1.0)"},
+        timeout=15
+    )
+    reponse.raise_for_status()
+
+    flux = feedparser.parse(reponse.content)
     articles = []
     for article in flux.entries[:20]:
         articles.append({
             "Titre": article.get("title", "Sans titre"),
             "Lien": article.get("link", ""),
-            "Date": article.get("published", "Date inconnue"),
+            "Date": article.get("published", article.get("updated", "Date inconnue")),
             "Résumé": article.get("summary", "")
         })
+
+    if not articles and getattr(flux, "bozo", False):
+        raise ValueError("Le flux reçu n'est pas un RSS lisible.")
     return articles
 
 # ============================================================
@@ -192,7 +205,10 @@ elif menu == "Actualités":
             try:
                 actualites = recuperer_actualites(url)
                 if not actualites:
-                    st.info("Aucun article disponible dans ce flux pour le moment.")
+                    st.info(
+                        "Aucun article reçu pour le moment. "
+                        "Le flux peut être temporairement indisponible."
+                    )
                 for article in actualites:
                     st.markdown(f"### {article['Titre']}")
                     st.caption(article["Date"])
