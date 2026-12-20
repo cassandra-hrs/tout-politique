@@ -226,8 +226,67 @@ elif menu == "Actualités":
 elif menu == "Sondages":
     st.header("📊 Sondages politiques")
     st.write(
-        "Importe un fichier CSV contenant des sondages publiés. "
-        "Chaque chiffre doit être accompagné de sa date et de sa source."
+        "Consulte un exemple de sondage publié, puis importe d'autres enquêtes "
+        "au format CSV. Les sondages mesurent une opinion à un moment donné : "
+        "ils ne prédisent pas le résultat d'une élection."
+    )
+
+    # Exemple documenté : enquête Ipsos-BVA / ENEF, vague 4.
+    # Les chiffres correspondent à l'hypothèse présentée dans la notice
+    # de la Commission des sondages (intentions de vote au 1er tour).
+    sondage_exemple = pd.DataFrame([
+        {"candidat_ou_liste": "Marine Le Pen", "pourcentage": 29.5},
+        {"candidat_ou_liste": "Jean-Luc Mélenchon", "pourcentage": 17.5},
+        {"candidat_ou_liste": "David Lisnard", "pourcentage": 13.5},
+        {"candidat_ou_liste": "Raphaël Glucksmann", "pourcentage": 11.0},
+        {"candidat_ou_liste": "Édouard Philippe", "pourcentage": 7.5},
+        {"candidat_ou_liste": "Gabriel Attal", "pourcentage": 3.0},
+        {"candidat_ou_liste": "Bruno Retailleau", "pourcentage": 3.0},
+        {"candidat_ou_liste": "Éric Zemmour", "pourcentage": 3.0},
+        {"candidat_ou_liste": "Marine Tondelier", "pourcentage": 2.5},
+        {"candidat_ou_liste": "Dominique de Villepin", "pourcentage": 2.5},
+        {"candidat_ou_liste": "Fabien Roussel", "pourcentage": 2.0},
+        {"candidat_ou_liste": "Nicolas Dupont-Aignan", "pourcentage": 2.0},
+        {"candidat_ou_liste": "Teddy Riner", "pourcentage": 1.5},
+        {"candidat_ou_liste": "Natacha Polony", "pourcentage": 1.0},
+        {"candidat_ou_liste": "Nathalie Arthaud", "pourcentage": 0.5},
+    ])
+
+    with st.expander("📌 Exemple de sondage documenté", expanded=True):
+        st.markdown("**Enquête électorale française 2026 – vague 4**")
+        st.write("Institut : Ipsos-BVA")
+        st.write("Terrain : du 26 novembre au 3 décembre 2026")
+        st.write("Publication des résultats : 6 décembre 2026")
+        st.write("Échantillon général : 12 490 personnes inscrites sur les listes électorales.")
+        st.write(
+            "Le tableau ci-dessous reprend une hypothèse de premier tour "
+            "et la base indiquée dans la notice pour les intentions de vote."
+        )
+        st.dataframe(
+            sondage_exemple.sort_values("pourcentage", ascending=False),
+            use_container_width=True,
+            hide_index=True
+        )
+        st.bar_chart(
+            sondage_exemple.set_index("candidat_ou_liste")["pourcentage"]
+        )
+        st.markdown(
+            "[Consulter la notice et les résultats auprès de la Commission des sondages]"
+            "(https://www.commission-des-sondages.fr/files/notices/2026/decembre/"
+            "10415-pres-enquete-electorale-v4-ipsos-bva-6-decembre.pdf)"
+        )
+        st.caption(
+            "Résultats liés à une hypothèse précise de candidats. "
+            "Ils ne sont pas directement comparables à une autre enquête "
+            "si la liste des candidats ou la méthode diffère."
+        )
+
+    st.divider()
+    st.subheader("Importer d'autres sondages")
+    st.write(
+        "Tu peux ajouter des enquêtes récentes en important un fichier CSV. "
+        "Les colonnes demandées permettent d'identifier l'institut, la date, "
+        "la question et la source."
     )
 
     with st.expander("Format du fichier CSV attendu"):
@@ -283,10 +342,9 @@ elif menu == "Sondages":
                     st.bar_chart(graphique)
 
                     st.caption(
-                        "Le graphique reprend les données du fichier importé. "
-                        "Si plusieurs sondages portent sur la même question, "
-                        "la moyenne affichée est une moyenne simple et non un "
-                        "agrégat statistique pondéré."
+                        "Si plusieurs enquêtes sont importées pour la même question, "
+                        "le graphique présente une moyenne simple par candidat ou liste. "
+                        "Ce calcul ne remplace pas un agrégat statistique professionnel."
                     )
 
                     st.subheader("Sources des sondages")
@@ -301,23 +359,20 @@ elif menu == "Sondages":
                             st.markdown(f"[Consulter la publication]({lien})")
         except Exception as erreur:
             st.error(f"Impossible de lire ce fichier CSV : {erreur}")
-    else:
-        st.info(
-            "Aucun sondage importé. Les chiffres ne sont pas inventés : "
-            "importe un fichier contenant des résultats publiés et sourcés."
-        )
 
-    st.markdown("**Quelques instituts à consulter :**")
+    st.markdown("**Sites et instituts à consulter :**")
     st.markdown(
+        "- [Commission des sondages](https://www.commission-des-sondages.fr/)\n"
         "- [IFOP](https://www.ifop.com/)\n"
         "- [Ipsos](https://www.ipsos.com/fr-fr)\n"
-        "- [Harris Interactive](https://harris-interactive.fr/)\n"
         "- [OpinionWay](https://www.opinion-way.com/)\n"
-        "- [Elabe](https://elabe.fr/)"
+        "- [Elabe](https://elabe.fr/)\n"
+        "- [Harris Interactive](https://harris-interactive.fr/)"
     )
-    st.caption(
-        "Toujours vérifier la date, la taille et la composition de l'échantillon, "
-        "la méthode et le commanditaire du sondage sur sa publication originale."
+    st.info(
+        "Pour chaque enquête, vérifie la date de terrain, la taille et la composition "
+        "de l'échantillon, la question posée, les hypothèses testées, le commanditaire "
+        "et la notice déposée à la Commission des sondages."
     )
 
 # ============================================================
@@ -473,19 +528,148 @@ elif menu == "Élections":
 # INSTITUTIONS
 # ============================================================
 elif menu == "Institutions":
-    st.header("🏛️ Institutions françaises")
+    st.header("🏛️ Les institutions françaises")
+    st.write(
+        "Découvre les principales institutions de la République française, "
+        "leurs missions et leurs sites officiels."
+    )
+
     institutions = {
-        "Présidence de la République": "https://www.elysee.fr/",
-        "Assemblée nationale": "https://www.assemblee-nationale.fr/",
-        "Sénat": "https://www.senat.fr/",
-        "Gouvernement": "https://www.info.gouv.fr/",
-        "Conseil constitutionnel": "https://www.conseil-constitutionnel.fr/",
-        "Conseil d'État": "https://www.conseil-etat.fr/",
-        "Vie publique": "https://www.vie-publique.fr/",
-        "Ministère de l'Intérieur – élections": "https://www.elections.interieur.gouv.fr/"
+        "Présidence de la République": {
+            "role": "Le président de la République est le chef de l'État. Il veille au respect de la Constitution et assure, notamment, la continuité de l'État.",
+            "missions": [
+                "Nommer le Premier ministre.",
+                "Promulguer les lois.",
+                "Être chef des armées.",
+                "Pouvoir, dans les conditions prévues par la Constitution, dissoudre l'Assemblée nationale ou soumettre certains textes à référendum."
+            ],
+            "site": "https://www.elysee.fr/",
+            "source": "https://www.elysee.fr/la-presidence/le-role-du-president"
+        },
+        "Gouvernement": {
+            "role": "Le Gouvernement détermine et conduit la politique de la Nation. Il est composé du Premier ministre et des ministres.",
+            "missions": [
+                "Mettre en œuvre les lois et conduire l'action publique.",
+                "Préparer des projets de loi.",
+                "Diriger les administrations de l'État.",
+                "Être responsable devant le Parlement dans les conditions prévues par la Constitution."
+            ],
+            "site": "https://www.info.gouv.fr/",
+            "source": "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000571356/"
+        },
+        "Assemblée nationale": {
+            "role": "L'Assemblée nationale est l'une des deux chambres du Parlement. Ses membres sont les députés, élus au suffrage universel direct.",
+            "missions": [
+                "Examiner, modifier et voter les textes de loi.",
+                "Contrôler l'action du Gouvernement.",
+                "Évaluer les politiques publiques.",
+                "Débattre des questions qui concernent le pays."
+            ],
+            "site": "https://www.assemblee-nationale.fr/",
+            "source": "https://www.assemblee-nationale.fr/dyn/role-et-pouvoir-de-assemblee"
+        },
+        "Sénat": {
+            "role": "Le Sénat est la seconde chambre du Parlement. Les sénateurs sont élus au suffrage universel indirect et représentent les collectivités territoriales.",
+            "missions": [
+                "Examiner et voter les lois avec l'Assemblée nationale.",
+                "Contrôler l'action du Gouvernement.",
+                "Évaluer les politiques publiques.",
+                "Représenter les collectivités territoriales."
+            ],
+            "site": "https://www.senat.fr/",
+            "source": "https://www.senat.fr/connaitre-le-senat/role-et-fonctionnement.html"
+        },
+        "Conseil constitutionnel": {
+            "role": "Le Conseil constitutionnel veille notamment à la conformité des lois à la Constitution et contrôle la régularité de certaines élections nationales et des référendums.",
+            "missions": [
+                "Contrôler certaines lois avant leur promulgation.",
+                "Examiner les questions prioritaires de constitutionnalité (QPC) qui lui sont transmises.",
+                "Veiller à la régularité de l'élection présidentielle et des référendums.",
+                "Proclamer les résultats de l'élection présidentielle."
+            ],
+            "site": "https://www.conseil-constitutionnel.fr/",
+            "source": "https://www.conseil-constitutionnel.fr/"
+        },
+        "Conseil d'État": {
+            "role": "Le Conseil d'État a deux grandes fonctions : conseiller le Gouvernement sur des projets de textes et être la juridiction suprême de l'ordre administratif.",
+            "missions": [
+                "Donner des avis juridiques sur des projets de loi et certains décrets.",
+                "Juger les litiges les plus importants relevant de la justice administrative.",
+                "Unifier la jurisprudence administrative."
+            ],
+            "site": "https://www.conseil-etat.fr/",
+            "source": "https://www.conseil-etat.fr/"
+        },
+        "Cour des comptes": {
+            "role": "La Cour des comptes contribue au contrôle de l'utilisation de l'argent public et à l'information des citoyens.",
+            "missions": [
+                "Contrôler la gestion des organismes publics.",
+                "Évaluer certaines politiques publiques.",
+                "Vérifier la régularité et l'efficacité de la dépense publique.",
+                "Publier des rapports et des recommandations."
+            ],
+            "site": "https://www.ccomptes.fr/",
+            "source": "https://www.ccomptes.fr/"
+        },
+        "Défenseur des droits": {
+            "role": "Le Défenseur des droits est une autorité indépendante chargée de défendre les droits et libertés des personnes.",
+            "missions": [
+                "Défendre les droits des usagers des services publics.",
+                "Lutter contre les discriminations.",
+                "Protéger les droits de l'enfant.",
+                "Veiller au respect de la déontologie des professionnels de la sécurité."
+            ],
+            "site": "https://www.defenseurdesdroits.fr/",
+            "source": "https://www.defenseurdesdroits.fr/"
+        },
+        "Conseil économique, social et environnemental (CESE)": {
+            "role": "Le CESE est une assemblée consultative qui représente des organisations de la société civile. Il conseille les pouvoirs publics.",
+            "missions": [
+                "Donner des avis sur des projets et propositions de loi.",
+                "Faire dialoguer les organisations de la société civile.",
+                "Organiser des consultations citoyennes dans son domaine de compétence."
+            ],
+            "site": "https://www.lecese.fr/",
+            "source": "https://www.lecese.fr/"
+        }
     }
-    for nom, lien in institutions.items():
-        st.markdown(f"### [{nom}]({lien})")
+
+    recherche_institution = st.text_input("Rechercher une institution")
+    institutions_filtrees = {
+        nom: infos for nom, infos in institutions.items()
+        if recherche_institution.lower() in nom.lower()
+    }
+
+    if not institutions_filtrees:
+        st.info("Aucune institution ne correspond à ta recherche.")
+
+    for nom, infos in institutions_filtrees.items():
+        with st.expander(nom):
+            st.write("**Rôle général**")
+            st.write(infos["role"])
+            st.write("**Ses principales missions**")
+            for mission in infos["missions"]:
+                st.markdown(f"- {mission}")
+            st.markdown(f"🌐 [Site officiel]({infos['site']})")
+            st.caption(f"Pour aller plus loin : {infos['source']}")
+
+    st.divider()
+    st.subheader("Comment les pouvoirs sont-ils organisés ?")
+    st.write(
+        "La Constitution de la Ve République organise les pouvoirs publics. "
+        "Le pouvoir exécutif est exercé par le président de la République et le Gouvernement. "
+        "Le pouvoir législatif est exercé par le Parlement, composé de l'Assemblée nationale "
+        "et du Sénat. Les juridictions et autorités indépendantes exercent leurs missions "
+        "dans le cadre fixé par la Constitution et les lois."
+    )
+    st.markdown(
+        "[Lire la Constitution du 4 octobre 1958 sur Légifrance]"
+        "(https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000571356/)"
+    )
+    st.caption(
+        "Les fiches sont des résumés pédagogiques. Pour les compétences exactes, "
+        "les textes officiels et les décisions récentes, consulte les sites institutionnels."
+    )
 
 # ============================================================
 # REVENUS
