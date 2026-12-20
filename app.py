@@ -55,7 +55,10 @@ FLUX = {
     "Actualités": "https://www.vie-publique.fr/actualites-feeds.xml",
     "Lois": "https://www.vie-publique.fr/lois-feeds.xml",
     "Discours": "https://www.vie-publique.fr/discours-feeds.xml",
-    "Rapports": "https://www.vie-publique.fr/rapports-feeds.xml"
+    "Rapports": "https://www.vie-publique.fr/rapports-feeds.xml",
+    "Le Parisien Politique": "https://www.leparisien.fr/politique/rss.xml",
+    "Le Figaro A la une": "https://www.lefigaro.fr/rss/figaro_une.xml",
+    "Le Monde A la une": "https://www.lemonde.fr/rss/une.xml",
 }
 
 @st.cache_data(ttl=900)
